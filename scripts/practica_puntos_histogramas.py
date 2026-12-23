@@ -42,6 +42,112 @@ def main():
     #         Pista: pd.read_csv("data/ventas_express.csv")
     # ------------------------------------------------------------------
 
+    ventas = pd.read_csv("data/ventas_express.csv")
+
+    print("Forma y tipos")
+    print(ventas.shape)
+    print(ventas.dtypes)
+    print("Primeras filas")
+    print(ventas.head())
+    print("Valores faltantes")
+    print(ventas.isna().sum())
+
+    print("Registros duplicados")
+    print(ventas.duplicated().sum())
+    
+    #A. Tablas resumen
+    resumen_tienda=( ventas.groupby("tienda")["ventas"]
+                     .agg(["count","mean","median","min","max"])
+                     .sort_values("median", ascending=False)
+                     .round(1)
+    )
+    resumen_tipo =( ventas.groupby("tipo_dia")["ventas"]
+                     .agg(["count","mean","median","min","max"])
+                     .sort_values("median", ascending=False)
+                     .round(1)
+    ) 
+    print("Resumenes por tienda")
+    print(resumen_tienda)
+    print("Resumen por Tipo de dia")
+    print(resumen_tipo)
+    print("Global")
+    print(ventas["ventas"].describe().round(1))
+
+    orden = (
+        ventas.groupby("tienda")["ventas"]
+        .median()
+        .sort_values(ascending=False)
+        .index.tolist()
+    )
+
+    posicion = {tienda: i for i, tienda in enumerate(orden)}
+    print(posicion)
+
+    x=ventas["tienda"].map(posicion).to_numpy(dtype=float)
+    print(x)
+    #jitter reproducible
+
+    rng =np.random.default_rng(7)
+    jitter=rng.uniform(-0.16,0.16,size=len(ventas))
+
+    #Grafico de puntos (scatter plot)
+    fig, ax = plt.subplots(figsize=(7,4))
+    ax.scatter(x + jitter, ventas["ventas"], s=30, color="#4582D9",
+               alpha=0.65, edgecolor="white",linewidth=0.4)
+
+    ax.set_xticks(range(len(orden)))
+    ax.set_xticklabels(orden)
+    ax.set_ylim(0, 4000)
+    ax.set_title("Ventas dias por tienda- piloto express (30 dias)")
+    ax.set_xlabel("Tienda")
+    ax.set_ylabel("Ventas diarias (USD)")
+    guardar(fig, "01_grafico_puntos")
+
+    #Los mismos puntos coloreados por tipo de dia (2 grupos)
+    colores = ventas['tipo_dia'].map({'Laborable' : '#6771c7', 'Fin de semana' : '#3FDE2F'})
+    print("Ventas con puntos agrupados")
+    fig, ax = plt.subplots(figsize = (7,4))
+    ax.scatter(x+jitter, ventas['ventas'], s = 30, c=colores, alpha = 0.65, edgecolor = 'white', linewidth= 0.4 )
+    ax.set_xticks(range(len(orden)))
+    ax.set_xticklabels(orden)
+    ax.set_ylim(0, 4000)
+    ax.set_title("Ventas diarias por tienda y tipo de dia")
+    ax.set_xlabel('Tienda')
+    ax.set_ylabel('Ventas diarias (USD)')
+    guardar(fig, "02_puntos_tipo_dia")
+
+    # Histogramas 
+    valores = ventas['ventas'] ##Sacar la variable a usar
+    ##Sacar valores minimos y maximos 
+    limites = (valores.min(), valores.max())
+    media, mediana = valores.mean(), valores.median()
+
+    for bins in(8, 10,40):
+        fig, ax = plt.subplots(figsize = (7,4))
+        ax.hist(valores, bins = bins, range = limites, color = '#6771C7', edgecolor = 'white' ) ##Divisiones dentro del grafico, cuantos rangos o categorias de valores
+        ax.axvline(media, color = '#872116', linewidth = 1.8, label =f'Media: {media:,.0f} USD') ##Para media y mediana en una linea 
+        ax.axvline(mediana, color = '#C4DE58', linewidth = 1.8, label =f'Mediana: {mediana:,.0f} USD', linestyle='--')
+        ax.set_title(f'Distribucion de ventas diarias ({bins} intervalos)')
+        ax.set_xlabel("Ventas diarias en USD")
+        ax.set_ylabel('Dias')
+        ax.legend(loc = 'upper right')
+        ax.set_xlim(0, 4000)
+        guardar(fig, f"histograma_{bins}")
+
+    # El histograma se separa por tipo de dia 
+    fig, axes = plt.subplots(1,2,figsize = (9,4), sharex = True, sharey = True) ##Se crean dos histogramas relacionados 
+
+    for ax, grupo, color in zip(axes, ['Laborable', 'Fin de semana'], ['#6771c7', '#3FDE2F']): ##Recorre el grafico para separar dias laborables y fin de semana
+        datos = ventas.loc[ventas['tipo_dia'] == grupo, 'ventas']
+        ax.hist(datos, bins = 20, range = limites, color = color,edgecolor = 'white')
+        ax.axvline(datos.mean(), color = 'black', linewidth = 1.2, linestyle = '--')
+        ax.set_title(f'{grupo} (n = {len(datos)})')
+        ax.set_xlabel('Ventas diarias (USD)')
+
+    axes[0].set_ylabel('Dias')
+    axes[0].set_xlim(0,4000)
+    guardar(fig, "histograma_tipo_dia")
+
     # ------------------------------------------------------------------
     # TODO 2: tablas resumen por tienda y por tipo_dia
     #         Columnas: count, mean, median, std, min, max.
