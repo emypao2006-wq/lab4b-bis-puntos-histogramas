@@ -54,24 +54,51 @@ def main():
 
     print("Registros duplicados")
     print(ventas.duplicated().sum())
-    
-    #A. Tablas resumen
-    resumen_tienda=( ventas.groupby("tienda")["ventas"]
-                     .agg(["count","mean","median","min","max"])
+    # ------------------------------------------------------------------
+    # TODO 2: tablas resumen por tienda y por tipo_dia
+    #         Columnas: count, mean, median, std, min, max.
+    #         Verifica: 120 registros; 30 por tienda; 80 laborables + 40 de fin de semana.
+    #         Pista: ventas.groupby("tienda")["ventas"].agg([...])
+    # ------------------------------------------------------------------
+    resumen_tienda = (ventas.groupby("tienda")["ventas"]
+                     .agg(["count", "mean", "median", "std", "min", "max"])
                      .sort_values("median", ascending=False)
-                     .round(1)
+                     .round(2)
     )
-    resumen_tipo =( ventas.groupby("tipo_dia")["ventas"]
-                     .agg(["count","mean","median","min","max"])
+
+    resumen_tipo = (ventas.groupby("tipo_dia")["ventas"]
+                     .agg(["count", "mean", "median", "std", "min", "max"])
                      .sort_values("median", ascending=False)
-                     .round(1)
-    ) 
-    print("Resumenes por tienda")
+                     .round(2)
+    )
+
+    print("Resúmenes por tienda")
     print(resumen_tienda)
-    print("Resumen por Tipo de dia")
+
+    print("Resumen por tipo de día")
     print(resumen_tipo)
+
     print("Global")
-    print(ventas["ventas"].describe().round(1))
+    print(ventas["ventas"].describe().round(2))
+
+    # Verificación de registros
+    print("Total de registros:", len(ventas))
+    print("Registros por tienda")
+    print(ventas["tienda"].value_counts())
+
+    print("Registros por tipo de día")
+    print(ventas["tipo_dia"].value_counts())
+
+    # ------------------------------------------------------------------
+    # TODO 3: gráfico de puntos por tienda
+    #         - Ordena las tiendas por mediana descendente.
+    #         - Un punto por observación: ax.scatter(x + jitter, ventas)
+    #         - Jitter reproducible: rng = np.random.default_rng(7)
+    #           jitter = rng.uniform(-0.16, 0.16, size=len(ventas))
+    #         - Marca la mediana de cada tienda con un segmento dorado (ax.hlines).
+    #         - Título, xlabel "Tienda", ylabel "Ventas diarias (USD)", ylim (0, 4000).
+    #         - Leyenda con la mediana; guardar "puntos_ventas_tienda".
+    # ------------------------------------------------------------------
 
     orden = (
         ventas.groupby("tienda")["ventas"]
