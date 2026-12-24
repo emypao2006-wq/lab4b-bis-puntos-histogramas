@@ -282,7 +282,47 @@ def main():
     #         - Imprime los 3 valores más bajos y los 3 más altos con su fecha.
     #         - Confirma que hay 6 gráficos en figuras/.
     # ------------------------------------------------------------------
+    # Conteos por intervalo
+    for bins in (10, 20, 40):
 
+        conteos, bordes = np.histogram(
+            valores, bins=bins, range=limites
+        )
+
+        print(f"\nHistograma de {bins} intervalos")
+        print("Conteos:", conteos)
+        print("Total de registros:", conteos.sum())
+        print("Intervalos vacíos:", (conteos == 0).sum())
+        print("Frecuencia máxima:", conteos.max())
+        print("Amplitud:", round(bordes[1] - bordes[0], 2))
+
+    # Tres ventas más bajas
+    print("\nTres ventas más bajas")
+    print(ventas.nsmallest(3, "ventas").to_string(index=False))
+
+    # Tres ventas más altas
+    print("\nTres ventas más altas")
+    print(ventas.nlargest(3, "ventas").to_string(index=False))
+
+    # Venta más alta en días laborables
+    print("\nVenta más alta en días laborables")
+    laborables = ventas[ventas["tipo_dia"] == "Laborable"]
+    print(laborables.nlargest(1, "ventas").to_string(index=False))
+
+    # Verificación de los seis gráficos
+    archivos = [
+        "puntos_ventas_tienda.png",
+        "puntos_ventas_tipo_dia.png",
+        "hist_bins10.png",
+        "hist_bins20.png",
+        "hist_bins40.png",
+        "hist_por_tipo_dia.png"
+    ]
+
+    generados = sum((SALIDA / archivo).exists()
+                    for archivo in archivos)
+
+    print("\nGráficos generados:", generados, "de 6")
     print(f"Listo: revisa los gráficos en {SALIDA}/")
 
 
