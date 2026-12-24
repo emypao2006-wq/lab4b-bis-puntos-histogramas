@@ -143,7 +143,36 @@ print(head(ventas))
 #         - coord_cartesian(ylim = c(0, 4000)) + theme_minimal()
 #         - Guardar "puntos_ventas_tienda".
 # ---------------------------------------------------------------------------
+# Gráfico de puntos por tienda
+set.seed(7)
 
+p <- ggplot(ventas, aes(x = tienda, y = ventas)) +
+  geom_jitter(
+    width = 0.16,
+    height = 0,
+    alpha = 0.65,
+    color = AZUL,
+    size = 2
+  ) +
+  stat_summary(
+    fun = median,
+    fun.min = median,
+    fun.max = median,
+    geom = "errorbar",
+    width = 0.5,
+    color = ORO,
+    linewidth = 1.2
+  ) +
+  labs(
+    title = "Ventas diarias por tienda - Piloto Express (30 días)",
+    subtitle = "Las líneas doradas representan la mediana de cada tienda",
+    x = "Tienda",
+    y = "Ventas diarias (USD)"
+  ) +
+  coord_cartesian(ylim = c(0, 4000)) +
+  theme_minimal()
+
+guardar(p, "puntos_ventas_tienda")
 # ---------------------------------------------------------------------------
 # TODO 5: los mismos puntos, coloreados por tipo_dia
 #         - aes(color = tipo_dia) + scale_color_manual(values = c("Laborable" = AZUL,
