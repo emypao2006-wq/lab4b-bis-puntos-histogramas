@@ -62,13 +62,78 @@ print(sum(duplicated(ventas)))
 #         Verifica: 120 registros; 30 por tienda; 80 laborables + 40 de fin de semana.
 #         Pista: group_by(...) |> summarise(n = n(), media = mean(ventas), ...)
 # ---------------------------------------------------------------------------
+# Verificación de registros
+print("Registros por tienda")
+print(table(ventas$tienda))
+
+print("Registros por tipo de día")
+print(table(ventas$tipo_dia))
+
+# Tabla resumen por tienda
+resumen_tienda <- ventas |>
+  group_by(tienda) |>
+  summarise(
+    n = n(),
+    media = mean(ventas),
+    mediana = median(ventas),
+    desv = sd(ventas),
+    minimo = min(ventas),
+    maximo = max(ventas)
+  ) |>
+  arrange(desc(mediana))
+
+print("Resumen por tienda")
+print(resumen_tienda)
+
+# Tabla resumen por tipo de día
+resumen_tipo <- ventas |>
+  group_by(tipo_dia) |>
+  summarise(
+    n = n(),
+    media = mean(ventas),
+    mediana = median(ventas),
+    desv = sd(ventas),
+    minimo = min(ventas),
+    maximo = max(ventas)
+  ) |>
+  arrange(desc(mediana))
+
+print("Resumen por tipo de día")
+print(resumen_tipo)
+
+# Tabla resumen global
+resumen_global <- ventas |>
+  summarise(
+    n = n(),
+    media = mean(ventas),
+    mediana = median(ventas),
+    desv = sd(ventas),
+    minimo = min(ventas),
+    maximo = max(ventas)
+  )
+
+print("Resumen global")
+print(resumen_global)
 
 # ---------------------------------------------------------------------------
 # TODO 3: ordena las tiendas por mediana descendente y conviértelas en factor.
 #         Pista: levels = resumen_tienda$tienda (después de arrange(desc(mediana)))
 #         Convierte tipo_dia en factor con niveles c("Laborable", "Fin de semana").
 # ---------------------------------------------------------------------------
+# Ordenar tiendas por mediana descendente
+orden_tienda <- resumen_tienda |> pull(tienda)
 
+print(orden_tienda)
+
+# Convertir las variables en factores
+ventas <- ventas |>
+  mutate(
+    tienda = factor(tienda, levels = orden_tienda),
+    tipo_dia = factor(tipo_dia,
+                      levels = c("Laborable", "Fin de semana"))
+  )
+
+print(head(ventas))
 # ---------------------------------------------------------------------------
 # TODO 4: gráfico de puntos por tienda
 #         - geom_jitter(width = 0.16, height = 0, alpha = 0.65, color = AZUL)
