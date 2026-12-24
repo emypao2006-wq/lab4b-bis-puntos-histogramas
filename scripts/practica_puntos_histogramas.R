@@ -214,7 +214,33 @@ guardar(p, "puntos_ventas_tipo_dia")
 #         - coord_cartesian(xlim = c(0, 4000)).
 #         - Guardar "hist_bins10" y "hist_bins40".
 # ---------------------------------------------------------------------------
+# Obtener los límites de las ventas
+limites <- range(ventas$ventas)
 
+# Histogramas de 10 y 40 intervalos
+for (b in c(10, 40)) {
+
+  cortes <- seq(limites[1], limites[2],
+                length.out = b + 1)
+
+  p <- ggplot(ventas, aes(x = ventas)) +
+    geom_histogram(
+      breaks = cortes,
+      closed = "left",
+      fill = AZUL,
+      color = "white"
+    ) +
+    labs(
+      title = paste0("Distribución de ventas diarias (",
+                     b, " intervalos)"),
+      x = "Ventas diarias (USD)",
+      y = "Días"
+    ) +
+    coord_cartesian(xlim = c(0, 4000)) +
+    theme_minimal()
+
+  guardar(p, paste0("hist_bins", b))
+}
 # ---------------------------------------------------------------------------
 # TODO 7: histograma elegido (20 intervalos) con media y mediana
 #         - geom_vline(xintercept = media, color = ORO) y otra discontinua para la mediana.
