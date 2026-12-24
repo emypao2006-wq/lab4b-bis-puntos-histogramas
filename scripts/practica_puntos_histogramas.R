@@ -346,5 +346,69 @@ guardar(p, "hist_por_tipo_dia", width = 9.2, height = 4)
 #         - Imprime los 3 valores más bajos y los 3 más altos con su fecha.
 #         - Confirma que hay 6 gráficos en figuras/.
 # ---------------------------------------------------------------------------
+# Conteos por intervalo
+for (b in c(10, 20, 40)) {
 
+  cortes <- seq(limites[1], limites[2],
+                length.out = b + 1)
+
+  histograma <- hist(
+    ventas$ventas,
+    breaks = cortes,
+    right = FALSE,
+    include.lowest = TRUE,
+    plot = FALSE
+  )
+
+  conteos <- histograma$counts
+
+  cat("\nHistograma de", b, "intervalos\n")
+  print(conteos)
+
+  cat("Total de registros:", sum(conteos), "\n")
+  cat("Intervalos vacíos:", sum(conteos == 0), "\n")
+  cat("Frecuencia máxima:", max(conteos), "\n")
+  cat("Amplitud:", round(cortes[2] - cortes[1], 2), "\n")
+}
+
+# Tres ventas más bajas
+print("Tres ventas más bajas")
+
+ventas |>
+  arrange(ventas) |>
+  head(3) |>
+  print()
+
+# Tres ventas más altas
+print("Tres ventas más altas")
+
+ventas |>
+  arrange(desc(ventas)) |>
+  head(3) |>
+  print()
+
+# Venta más alta en días laborables
+print("Venta más alta en días laborables")
+
+ventas |>
+  filter(tipo_dia == "Laborable") |>
+  arrange(desc(ventas)) |>
+  head(1) |>
+  print()
+
+# Verificación de los seis gráficos
+archivos <- c(
+  "puntos_ventas_tienda.png",
+  "puntos_ventas_tipo_dia.png",
+  "hist_bins10.png",
+  "hist_bins20.png",
+  "hist_bins40.png",
+  "hist_por_tipo_dia.png"
+)
+
+generados <- sum(file.exists(
+  file.path("figuras", archivos)
+))
+
+cat("\nGráficos generados:", generados, "de 6\n")
 cat("Listo: revisa los gráficos en figuras/\n")
