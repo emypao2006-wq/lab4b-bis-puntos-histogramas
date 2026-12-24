@@ -182,45 +182,34 @@ def main():
 
     guardar(fig, "puntos_ventas_tipo_dia")
 
-    # Histogramas 
-    valores = ventas['ventas'] ##Sacar la variable a usar
-    ##Sacar valores minimos y maximos 
-    limites = (valores.min(), valores.max())
-    media, mediana = valores.mean(), valores.median()
-
-    for bins in(8, 10,40):
-        fig, ax = plt.subplots(figsize = (7,4))
-        ax.hist(valores, bins = bins, range = limites, color = '#6771C7', edgecolor = 'white' ) ##Divisiones dentro del grafico, cuantos rangos o categorias de valores
-        ax.axvline(media, color = '#872116', linewidth = 1.8, label =f'Media: {media:,.0f} USD') ##Para media y mediana en una linea 
-        ax.axvline(mediana, color = '#C4DE58', linewidth = 1.8, label =f'Mediana: {mediana:,.0f} USD', linestyle='--')
-        ax.set_title(f'Distribucion de ventas diarias ({bins} intervalos)')
-        ax.set_xlabel("Ventas diarias en USD")
-        ax.set_ylabel('Dias')
-        ax.legend(loc = 'upper right')
-        ax.set_xlim(0, 4000)
-        guardar(fig, f"histograma_{bins}")
-
-    # El histograma se separa por tipo de dia 
-    fig, axes = plt.subplots(1,2,figsize = (9,4), sharex = True, sharey = True) ##Se crean dos histogramas relacionados 
-
-    for ax, grupo, color in zip(axes, ['Laborable', 'Fin de semana'], ['#6771c7', '#3FDE2F']): ##Recorre el grafico para separar dias laborables y fin de semana
-        datos = ventas.loc[ventas['tipo_dia'] == grupo, 'ventas']
-        ax.hist(datos, bins = 20, range = limites, color = color,edgecolor = 'white')
-        ax.axvline(datos.mean(), color = 'black', linewidth = 1.2, linestyle = '--')
-        ax.set_title(f'{grupo} (n = {len(datos)})')
-        ax.set_xlabel('Ventas diarias (USD)')
-
-    axes[0].set_ylabel('Dias')
-    axes[0].set_xlim(0,4000)
-    guardar(fig, "histograma_tipo_dia")
-
     # ------------------------------------------------------------------
     # TODO 5: histogramas de 10 y 40 intervalos
     #         - Mismos límites en los dos: range=(ventas.min(), ventas.max()).
     #         - Título, xlabel "Ventas diarias (USD)", ylabel "Días", xlim (0, 4000).
     #         - Guardar "hist_bins10" y "hist_bins40".
     # ------------------------------------------------------------------
+    # Histogramas
+    valores = ventas["ventas"]  # Variable a utilizar
 
+    # Obtener valores mínimos y máximos
+    limites = (valores.min(), valores.max())
+    media, mediana = valores.mean(), valores.median()
+
+    # Histogramas de 10 y 40 intervalos
+    for bins in (10, 40):
+
+        fig, ax = plt.subplots(figsize=(7, 4))
+
+        ax.hist(valores, bins=bins, range=limites,
+                color=AZUL, edgecolor="white")
+
+        ax.set_title(f"Distribución de ventas diarias ({bins} intervalos)")
+        ax.set_xlabel("Ventas diarias (USD)")
+        ax.set_ylabel("Días")
+        ax.set_xlim(0, 4000)
+
+        guardar(fig, f"hist_bins{bins}")
+    # ------------------------------------------------------------------
     # ------------------------------------------------------------------
     # TODO 6: histograma elegido (20 intervalos) con media y mediana
     #         - ax.axvline para la media (línea sólida) y la mediana (discontinua).
@@ -235,6 +224,20 @@ def main():
     #         - Una línea vertical con la mediana de cada grupo.
     #         - Guardar "hist_por_tipo_dia".
     # ------------------------------------------------------------------
+
+    # El histograma se separa por tipo de dia 
+    fig, axes = plt.subplots(1,2,figsize = (9,4), sharex = True, sharey = True) ##Se crean dos histogramas relacionados 
+
+    for ax, grupo, color in zip(axes, ['Laborable', 'Fin de semana'], ['#6771c7', '#3FDE2F']): ##Recorre el grafico para separar dias laborables y fin de semana
+        datos = ventas.loc[ventas['tipo_dia'] == grupo, 'ventas']
+        ax.hist(datos, bins = 20, range = limites, color = color,edgecolor = 'white')
+        ax.axvline(datos.mean(), color = 'black', linewidth = 1.2, linestyle = '--')
+        ax.set_title(f'{grupo} (n = {len(datos)})')
+        ax.set_xlabel('Ventas diarias (USD)')
+
+    axes[0].set_ylabel('Dias')
+    axes[0].set_xlim(0,4000)
+    guardar(fig, "histograma_tipo_dia")
 
     # ------------------------------------------------------------------
     # TODO 8: verificación final
