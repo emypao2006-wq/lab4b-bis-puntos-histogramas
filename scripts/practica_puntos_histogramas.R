@@ -295,7 +295,51 @@ guardar(p, "hist_bins20")
 #         - coord_cartesian(xlim = c(0, 4000), ylim = c(0, 30)).
 #         - Guardar "hist_por_tipo_dia" (width = 9.2, height = 4).
 # ---------------------------------------------------------------------------
+# Histograma separado por tipo de día
+mediana_tipo <- ventas |>
+  group_by(tipo_dia) |>
+  summarise(mediana = median(ventas))
 
+print(mediana_tipo)
+
+# Definir los 20 intervalos comunes
+cortes <- seq(limites[1], limites[2],
+              length.out = 21)
+
+p <- ggplot(ventas, aes(x = ventas, fill = tipo_dia)) +
+  geom_histogram(
+    breaks = cortes,
+    closed = "left",
+    color = "white",
+    show.legend = FALSE
+  ) +
+  geom_vline(
+    data = mediana_tipo,
+    aes(xintercept = mediana),
+    color = "black",
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Laborable" = AZUL,
+      "Fin de semana" = ORO
+    )
+  ) +
+  facet_wrap(~ tipo_dia, ncol = 2) +
+  labs(
+    title = "Distribución de ventas diarias por tipo de día",
+    subtitle = "Las líneas discontinuas representan la mediana de cada grupo",
+    x = "Ventas diarias (USD)",
+    y = "Días"
+  ) +
+  coord_cartesian(
+    xlim = c(0, 4000),
+    ylim = c(0, 30)
+  ) +
+  theme_minimal()
+
+guardar(p, "hist_por_tipo_dia", width = 9.2, height = 4)
 # ---------------------------------------------------------------------------
 # TODO 9: verificación final
 #         - Imprime los conteos por bin para 10, 20 y 40 con hist(..., plot = FALSE).
