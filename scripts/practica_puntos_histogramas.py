@@ -140,18 +140,47 @@ def main():
 
     guardar(fig, "puntos_ventas_tienda")
 
-    #Los mismos puntos coloreados por tipo de dia (2 grupos)
-    colores = ventas['tipo_dia'].map({'Laborable' : '#6771c7', 'Fin de semana' : '#3FDE2F'})
+    # ------------------------------------------------------------------
+    # TODO 4: los mismos puntos, coloreados por tipo_dia
+    #         - Un color por tipo de día (AZUL laborable, ORO fin de semana).
+    #         - Leyenda con el título "Tipo de día"; mismo orden de tiendas y mismo jitter.
+    #         - Guardar "puntos_ventas_tipo_dia".
+    # ------------------------------------------------------------------
+
+    # Los mismos puntos coloreados por tipo de día (2 grupos)
+    colores = ventas["tipo_dia"].map({
+        "Laborable": AZUL,
+        "Fin de semana": ORO
+    })
+
     print("Ventas con puntos agrupados")
-    fig, ax = plt.subplots(figsize = (7,4))
-    ax.scatter(x+jitter, ventas['ventas'], s = 30, c=colores, alpha = 0.65, edgecolor = 'white', linewidth= 0.4 )
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+
+    ax.scatter(x + jitter, ventas["ventas"], s=30, c=colores,
+               alpha=0.65, edgecolor="white", linewidth=0.4)
+
     ax.set_xticks(range(len(orden)))
     ax.set_xticklabels(orden)
     ax.set_ylim(0, 4000)
-    ax.set_title("Ventas diarias por tienda y tipo de dia")
-    ax.set_xlabel('Tienda')
-    ax.set_ylabel('Ventas diarias (USD)')
-    guardar(fig, "02_puntos_tipo_dia")
+    ax.set_title("Ventas diarias por tienda y tipo de día")
+    ax.set_xlabel("Tienda")
+    ax.set_ylabel("Ventas diarias (USD)")
+
+    # Leyenda por tipo de día
+    leyenda = [
+        Line2D([0], [0], marker="o", color="w",
+               markerfacecolor=AZUL, markersize=8,
+               label="Laborable"),
+        Line2D([0], [0], marker="o", color="w",
+               markerfacecolor=ORO, markersize=8,
+               label="Fin de semana")
+    ]
+
+    ax.legend(handles=leyenda, title="Tipo de día",
+              loc="upper right")
+
+    guardar(fig, "puntos_ventas_tipo_dia")
 
     # Histogramas 
     valores = ventas['ventas'] ##Sacar la variable a usar
@@ -184,31 +213,6 @@ def main():
     axes[0].set_ylabel('Dias')
     axes[0].set_xlim(0,4000)
     guardar(fig, "histograma_tipo_dia")
-
-    # ------------------------------------------------------------------
-    # TODO 2: tablas resumen por tienda y por tipo_dia
-    #         Columnas: count, mean, median, std, min, max.
-    #         Verifica: 120 registros; 30 por tienda; 80 laborables + 40 de fin de semana.
-    #         Pista: ventas.groupby("tienda")["ventas"].agg([...])
-    # ------------------------------------------------------------------
-
-    # ------------------------------------------------------------------
-    # TODO 3: gráfico de puntos por tienda
-    #         - Ordena las tiendas por mediana descendente.
-    #         - Un punto por observación: ax.scatter(x + jitter, ventas)
-    #         - Jitter reproducible: rng = np.random.default_rng(7)
-    #           jitter = rng.uniform(-0.16, 0.16, size=len(ventas))
-    #         - Marca la mediana de cada tienda con un segmento dorado (ax.hlines).
-    #         - Título, xlabel "Tienda", ylabel "Ventas diarias (USD)", ylim (0, 4000).
-    #         - Leyenda con la mediana; guardar "puntos_ventas_tienda".
-    # ------------------------------------------------------------------
-
-    # ------------------------------------------------------------------
-    # TODO 4: los mismos puntos, coloreados por tipo_dia
-    #         - Un color por tipo de día (AZUL laborable, ORO fin de semana).
-    #         - Leyenda con el título "Tipo de día"; mismo orden de tiendas y mismo jitter.
-    #         - Guardar "puntos_ventas_tipo_dia".
-    # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
     # TODO 5: histogramas de 10 y 40 intervalos
