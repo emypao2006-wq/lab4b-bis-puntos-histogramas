@@ -15,22 +15,47 @@
 library(ggplot2)
 library(dplyr)
 
+# Colores
 AZUL <- "#205080"
 ORO <- "#8a6d1f"
 
-guardar <- function(p, nombre, width = 7, height = 4.2) {
-  ggsave(file.path("figuras", paste0(nombre, ".png")), p,
-         width = width, height = height, dpi = 150, bg = "white")
+# Funcion para guardar los graficos
+guardar <- function(p, nombre, width = 7, height = 4) {
+  ggsave(
+    file.path("figuras", paste0(nombre, ".png")),
+    plot = p,
+    width = width,
+    height = height,
+    dpi = 150,
+    bg = "white"
+  )
 }
 
 # TODO 0: crea la carpeta figuras/ si no existe.
 #         Pista: dir.create("figuras", showWarnings = FALSE)
 
 # ---------------------------------------------------------------------------
+
+dir.create("figuras", showWarnings = FALSE)
 # TODO 1: carga data/ventas_express.csv en `ventas` e inspecciona la estructura
 #         Pista: read.csv("data/ventas_express.csv"); str(ventas); head(ventas)
 # ---------------------------------------------------------------------------
+ventas <- read.csv("data/ventas_express.csv")
 
+print("Dimensiones del conjunto de datos")
+print(dim(ventas))
+
+print("Estructura de los datos")
+str(ventas)
+
+print("Primeras filas")
+print(head(ventas))
+
+print("Valores faltantes")
+print(colSums(is.na(ventas)))
+
+print("Registros duplicados")
+print(sum(duplicated(ventas)))
 # ---------------------------------------------------------------------------
 # TODO 2: tablas resumen por tienda y por tipo_dia
 #         Columnas: n, media, mediana, desv, minimo, maximo.
