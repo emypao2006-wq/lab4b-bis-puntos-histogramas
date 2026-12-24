@@ -238,7 +238,6 @@ def main():
 
     guardar(fig, "hist_bins20")
     # ------------------------------------------------------------------
-    # ------------------------------------------------------------------
     # TODO 7: histograma por tipo de día (dos paneles)
     #         - fig, axes = plt.subplots(1, 2, sharex=True, sharey=True)
     #         - Mismos bins (20) y el mismo range en los dos paneles.
@@ -246,19 +245,35 @@ def main():
     #         - Guardar "hist_por_tipo_dia".
     # ------------------------------------------------------------------
 
-    # El histograma se separa por tipo de dia 
-    fig, axes = plt.subplots(1,2,figsize = (9,4), sharex = True, sharey = True) ##Se crean dos histogramas relacionados 
+    # El histograma se separa por tipo de día
+    fig, axes = plt.subplots(1, 2, figsize=(9, 4),
+                             sharex=True, sharey=True)
 
-    for ax, grupo, color in zip(axes, ['Laborable', 'Fin de semana'], ['#6771c7', '#3FDE2F']): ##Recorre el grafico para separar dias laborables y fin de semana
-        datos = ventas.loc[ventas['tipo_dia'] == grupo, 'ventas']
-        ax.hist(datos, bins = 20, range = limites, color = color,edgecolor = 'white')
-        ax.axvline(datos.mean(), color = 'black', linewidth = 1.2, linestyle = '--')
-        ax.set_title(f'{grupo} (n = {len(datos)})')
-        ax.set_xlabel('Ventas diarias (USD)')
+    # Separar días laborables y fines de semana
+    for ax, grupo, color in zip(axes,
+                                ["Laborable", "Fin de semana"],
+                                [AZUL, ORO]):
 
-    axes[0].set_ylabel('Dias')
-    axes[0].set_xlim(0,4000)
-    guardar(fig, "histograma_tipo_dia")
+        datos = ventas.loc[ventas["tipo_dia"] == grupo, "ventas"]
+
+        ax.hist(datos, bins=20, range=limites,
+                color=color, edgecolor="white")
+
+        # Mediana de cada grupo
+        ax.axvline(datos.median(), color="black",
+                   linewidth=1.8, linestyle="--",
+                   label=f"Mediana: {datos.median():,.2f} USD")
+
+        ax.set_title(f"{grupo} (n = {len(datos)})")
+        ax.set_xlabel("Ventas diarias (USD)")
+        ax.set_xlim(0, 4000)
+        ax.legend(loc="upper right", fontsize=8)
+
+    axes[0].set_ylabel("Días")
+
+    fig.suptitle("Distribución de ventas por tipo de día")
+
+    guardar(fig, "hist_por_tipo_dia")
 
     # ------------------------------------------------------------------
     # TODO 8: verificación final
