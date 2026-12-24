@@ -180,7 +180,33 @@ guardar(p, "puntos_ventas_tienda")
 #         - Leyenda con labs(color = "Tipo de día").
 #         - Guardar "puntos_ventas_tipo_dia".
 # ---------------------------------------------------------------------------
+# Gráfico de puntos por tipo de día
+set.seed(7)
 
+p <- ggplot(ventas, aes(x = tienda, y = ventas,
+                        color = tipo_dia)) +
+  geom_jitter(
+    width = 0.16,
+    height = 0,
+    alpha = 0.65,
+    size = 2
+  ) +
+  scale_color_manual(
+    values = c(
+      "Laborable" = AZUL,
+      "Fin de semana" = ORO
+    )
+  ) +
+  labs(
+    title = "Ventas diarias por tienda y tipo de día",
+    x = "Tienda",
+    y = "Ventas diarias (USD)",
+    color = "Tipo de día"
+  ) +
+  coord_cartesian(ylim = c(0, 4000)) +
+  theme_minimal()
+
+guardar(p, "puntos_ventas_tipo_dia")
 # ---------------------------------------------------------------------------
 # TODO 6: histogramas de 10 y 40 intervalos
 #         - geom_histogram(bins = b, boundary = limites[1], fill = AZUL, color = "white")
