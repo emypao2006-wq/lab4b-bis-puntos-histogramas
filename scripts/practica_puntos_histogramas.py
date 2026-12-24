@@ -110,25 +110,35 @@ def main():
     posicion = {tienda: i for i, tienda in enumerate(orden)}
     print(posicion)
 
-    x=ventas["tienda"].map(posicion).to_numpy(dtype=float)
+    x = ventas["tienda"].map(posicion).to_numpy(dtype=float)
     print(x)
-    #jitter reproducible
 
-    rng =np.random.default_rng(7)
-    jitter=rng.uniform(-0.16,0.16,size=len(ventas))
+    # Jitter reproducible
+    rng = np.random.default_rng(7)
+    jitter = rng.uniform(-0.16, 0.16, size=len(ventas))
 
-    #Grafico de puntos (scatter plot)
-    fig, ax = plt.subplots(figsize=(7,4))
-    ax.scatter(x + jitter, ventas["ventas"], s=30, color="#4582D9",
-               alpha=0.65, edgecolor="white",linewidth=0.4)
+    # Gráfico de puntos (scatter plot)
+    fig, ax = plt.subplots(figsize=(7, 4))
+
+    ax.scatter(x + jitter, ventas["ventas"], s=30, color=AZUL,
+               alpha=0.65, edgecolor="white", linewidth=0.4)
+
+    # Mediana por tienda
+    for i, tienda in enumerate(orden):
+        mediana = ventas.loc[ventas["tienda"] == tienda, "ventas"].median()
+        ax.hlines(mediana, i - 0.25, i + 0.25,
+                  color=ORO, linewidth=3,
+                  label="Mediana" if i == 0 else None)
 
     ax.set_xticks(range(len(orden)))
     ax.set_xticklabels(orden)
     ax.set_ylim(0, 4000)
-    ax.set_title("Ventas dias por tienda- piloto express (30 dias)")
+    ax.set_title("Ventas diarias por tienda - Piloto Express (30 días)")
     ax.set_xlabel("Tienda")
     ax.set_ylabel("Ventas diarias (USD)")
-    guardar(fig, "01_grafico_puntos")
+    ax.legend(loc="upper right")
+
+    guardar(fig, "puntos_ventas_tienda")
 
     #Los mismos puntos coloreados por tipo de dia (2 grupos)
     colores = ventas['tipo_dia'].map({'Laborable' : '#6771c7', 'Fin de semana' : '#3FDE2F'})
